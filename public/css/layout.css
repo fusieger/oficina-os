@@ -1,0 +1,115 @@
+/* layout.css - estrutura das páginas e responsividade (mobile first) */
+
+/* ---------- Login ---------- */
+.pagina-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco);
+  background: linear-gradient(135deg, var(--cor-escura), #374151);
+}
+
+.login { width: 100%; max-width: 400px; }
+
+.login__cartao {
+  padding: 2rem 1.5rem;
+  background: var(--cor-superficie);
+  border-radius: calc(var(--raio) * 1.5);
+  box-shadow: var(--sombra);
+}
+
+.login__cabecalho { margin-bottom: 1.5rem; text-align: center; }
+.login__cabecalho .marca { margin-bottom: 1rem; font-size: 1.6rem; }
+
+/* ---------- Páginas internas ---------- */
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem var(--espaco);
+  background: var(--cor-escura);
+  color: #fff;
+}
+
+.topo__menu-botao {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #fff;
+  border-radius: var(--raio);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu {
+  display: none;
+  width: 100%;
+  order: 3;
+}
+
+.menu--aberto { display: block; }
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu a {
+  display: block;
+  padding: 0.6rem 0.25rem;
+  color: #e5e7eb;
+  text-decoration: none;
+}
+
+.menu a[aria-current="page"],
+.menu a:hover { color: var(--cor-primaria); }
+
+.topo__usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  order: 4;
+  font-size: 0.9rem;
+}
+
+.topo__usuario .botao { margin-left: auto; padding: 0.35rem 0.8rem; }
+
+.conteudo {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem var(--espaco);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco);
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco);
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 600px) {
+  .cartoes { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 960px) {
+  .topo { flex-wrap: nowrap; }
+  .topo__menu-botao { display: none; }
+
+  .menu { display: block; width: auto; order: 0; }
+  .menu ul { flex-direction: row; gap: 1.25rem; }
+
+  .topo__usuario { width: auto; order: 0; }
+  .topo__usuario .botao { margin-left: 0.5rem; }
+
+  .cartoes { grid-template-columns: repeat(4, 1fr); }
+}

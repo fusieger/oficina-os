@@ -1,0 +1,110 @@
+/* componentes.css - botões, formulários, mensagens, cartões */
+
+/* Botões */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.botao:disabled { opacity: 0.6; cursor: wait; }
+
+.botao--primario { background: var(--cor-primaria); color: #fff; }
+.botao--primario:hover:not(:disabled) { background: var(--cor-primaria-escura); }
+
+.botao--secundario {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+.botao--bloco { width: 100%; }
+
+/* Formulários */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo label { font-weight: 600; font-size: 0.9rem; }
+
+.campo input,
+.campo select,
+.campo textarea {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  font: inherit;
+  background: var(--cor-superficie);
+}
+
+.campo input[aria-invalid="true"],
+.campo select[aria-invalid="true"] {
+  border-color: var(--cor-erro);
+}
+
+.campo__erro {
+  min-height: 1.1em;
+  color: var(--cor-erro);
+  font-size: 0.85rem;
+}
+
+/* Mensagens de retorno */
+.mensagem {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio);
+  font-size: 0.95rem;
+}
+
+.mensagem--erro { background: var(--cor-erro-fundo); color: var(--cor-erro); }
+.mensagem--sucesso { background: var(--cor-sucesso-fundo); color: var(--cor-sucesso); }
+.mensagem--aviso { background: var(--cor-aviso-fundo); color: var(--cor-aviso); }
+
+/* Etiqueta (perfil, status) */
+.etiqueta {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Cartões do dashboard */
+.cartao-indicador {
+  padding: 1.25rem;
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  border-left: 4px solid var(--cor-primaria);
+}
+
+.cartao-indicador h2 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.cartao-indicador__valor {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Oficina OS</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+  <header class="topo">
+    <p class="marca">Oficina <span>OS</span></p>
+
+    <button type="button" class="topo__menu-botao" id="botao-menu"
+            aria-controls="menu-principal" aria-expanded="false">Menu</button>
+
+    <nav class="menu" id="menu-principal" aria-label="Menu principal">
+      <ul>
+        <li><a href="dashboard.html" aria-current="page">Dashboard</a></li>
+        <li><a href="ordens.html">Ordens de serviço</a></li>
+        <li data-perfil="admin"><a href="clientes.html">Clientes</a></li>
+        <li data-perfil="admin"><a href="veiculos.html">Veículos</a></li>
+        <li data-perfil="admin"><a href="servicos.html">Serviços</a></li>
+        <li data-perfil="admin"><a href="usuarios.html">Usuários</a></li>
+      </ul>
+    </nav>
+
+    <div class="topo__usuario">
+      <span id="nome-usuario"></span>
+      <span class="etiqueta" id="perfil-usuario"></span>
+      <button type="button" class="botao botao--secundario" id="botao-sair">Sair</button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <h1>Dashboard</h1>
+    <p class="texto-suave">Olá, <strong id="saudacao-nome"></strong>. Os indicadores serão implementados na etapa 6.</p>
+
+    <section class="cartoes" aria-label="Indicadores">
+      <article class="cartao-indicador"><h2>Ordens abertas</h2><p class="cartao-indicador__valor">–</p></article>
+      <article class="cartao-indicador"><h2>Em andamento</h2><p class="cartao-indicador__valor">–</p></article>
+      <article class="cartao-indicador"><h2>Concluídas</h2><p class="cartao-indicador__valor">–</p></article>
+      <article class="cartao-indicador" data-perfil="admin"><h2>Clientes</h2><p class="cartao-indicador__valor">–</p></article>
+    </section>
+
+    <p id="mensagem-pagina" class="mensagem" role="alert" hidden></p>
+  </main>
+
+  <script type="module" src="js/pages/dashboard.js"></script>
+</body>
+</html>
