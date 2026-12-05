@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuários | Oficina OS</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <script type="module" src="/js/paginas/usuarios.js"></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="barra-topo">
+    <button type="button" id="botao-menu" class="botao-icone" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">&#9776;</button>
+    <span class="marca">Oficina OS</span>
+  </header>
+
+  <aside id="menu-lateral" class="menu-lateral">
+    <div class="marca">
+      <svg class="marca-icone" aria-hidden="true"><use href="/img/icones.svg#icone-marca"></use></svg>
+      Oficina OS
+    </div>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="/dashboard"><svg aria-hidden="true"><use href="/img/icones.svg#icone-dashboard"></use></svg>Dashboard</a></li>
+        <li><a href="/ordens"><svg aria-hidden="true"><use href="/img/icones.svg#icone-ordens"></use></svg>Ordens de serviço</a></li>
+        <li data-somente="admin"><a href="/clientes"><svg aria-hidden="true"><use href="/img/icones.svg#icone-clientes"></use></svg>Clientes</a></li>
+        <li data-somente="admin"><a href="/veiculos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-veiculos"></use></svg>Veículos</a></li>
+        <li data-somente="admin"><a href="/servicos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-servicos"></use></svg>Serviços</a></li>
+        <li data-somente="admin"><a href="/usuarios"><svg aria-hidden="true"><use href="/img/icones.svg#icone-usuarios"></use></svg>Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="usuario-logado">
+      <span id="nome-usuario" class="usuario-nome">&nbsp;</span>
+      <span id="perfil-usuario" class="usuario-perfil"></span>
+      <button type="button" id="botao-sair" class="botao botao-secundario botao-pequeno">Sair</button>
+    </div>
+  </aside>
+  <div id="fundo-menu" class="fundo-menu" hidden></div>
+
+  <main id="conteudo" class="conteudo">
+    <header class="cabecalho-pagina">
+      <div>
+        <h1>Usuários</h1>
+        <p class="subtitulo">Pessoas com acesso ao sistema</p>
+      </div>
+      <button type="button" id="botao-novo" class="botao botao-primario">+ Novo usuário</button>
+    </header>
+
+    <section class="painel" aria-label="Filtros e ordenação">
+      <form id="form-filtros" class="filtros" role="search">
+        <div class="campo campo-busca">
+          <label for="filtro-busca">Buscar</label>
+          <input type="search" id="filtro-busca" name="busca" placeholder="Nome ou e-mail" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="filtro-perfil">Perfil</label>
+          <select id="filtro-perfil" name="perfil">
+            <option value="">Todos</option>
+            <option value="admin">Administrador</option>
+            <option value="mecanico">Mecânico</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-ativo">Situação</label>
+          <select id="filtro-ativo" name="ativo">
+            <option value="">Todas</option>
+            <option value="true">Ativos</option>
+            <option value="false">Inativos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-ordenar">Ordenar por</label>
+          <select id="filtro-ordenar" name="ordenarPor">
+          <option value="nome">Nome</option>
+          <option value="email">E-mail</option>
+          <option value="perfil">Perfil</option>
+          <option value="createdAt">Data de cadastro</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-direcao">Ordem</label>
+          <select id="filtro-direcao" name="direcao">
+            <option value="asc" selected>Crescente</option>
+            <option value="desc">Decrescente</option>
+          </select>
+        </div>
+        <button type="reset" class="botao botao-secundario">Limpar filtros</button>
+      </form>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-lista">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-lista">Usuários cadastrados</h2>
+        <span id="contador-registros" class="contador" aria-live="polite"></span>
+      </div>
+      <div class="tabela-container">
+        <table class="tabela">
+          <thead>
+            <tr>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="nome">Nome</button></th>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="email">E-mail</button></th>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="perfil">Perfil</button></th>
+            <th scope="col">Situação</th>
+            <th scope="col" class="coluna-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+      <p id="estado-lista" class="estado-lista">Carregando...</p>
+    </section>
+
+    <dialog id="dialogo-registro" class="dialogo" aria-labelledby="titulo-dialogo">
+      <form id="form-registro" novalidate>
+        <header class="dialogo-cabecalho">
+          <h2 id="titulo-dialogo">Novo usuário</h2>
+          <button type="button" class="botao-icone" data-fechar aria-label="Fechar">&times;</button>
+        </header>
+        <div class="dialogo-corpo grade-form">
+          <div class="campo largura-total">
+            <label for="usuario-nome">Nome *</label>
+            <input type="text" id="usuario-nome" name="nome" required minlength="3" maxlength="100" autocomplete="off">
+            <span class="erro-campo" data-erro-para="nome"></span>
+          </div>
+          <div class="campo">
+            <label for="usuario-email">E-mail *</label>
+            <input type="email" id="usuario-email" name="email" required maxlength="120" autocomplete="off">
+            <span class="erro-campo" data-erro-para="email"></span>
+          </div>
+          <div class="campo">
+            <label for="usuario-perfil">Perfil *</label>
+            <select id="usuario-perfil" name="perfil" required>
+              <option value="mecanico">Mecânico</option>
+              <option value="admin">Administrador</option>
+            </select>
+            <span class="erro-campo" data-erro-para="perfil"></span>
+          </div>
+          <div class="campo largura-total">
+            <label for="usuario-senha">Senha</label>
+            <input type="password" id="usuario-senha" name="senha" minlength="6" maxlength="72" autocomplete="new-password">
+            <span class="dica-campo" id="dica-senha">Mínimo de 6 caracteres.</span>
+            <span class="erro-campo" data-erro-para="senha"></span>
+          </div>
+          <div class="campo campo-checkbox largura-total">
+            <input type="checkbox" id="usuario-ativo" name="ativo" checked>
+            <label for="usuario-ativo">Usuário ativo (pode entrar no sistema)</label>
+          </div>
+        </div>
+        <footer class="dialogo-rodape">
+          <button type="button" class="botao botao-secundario" data-fechar>Cancelar</button>
+          <button type="submit" class="botao botao-primario">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+
+  </main>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+</body>
+</html>

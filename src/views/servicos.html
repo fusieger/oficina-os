@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Serviços | Oficina OS</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <script type="module" src="/js/paginas/servicos.js"></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="barra-topo">
+    <button type="button" id="botao-menu" class="botao-icone" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">&#9776;</button>
+    <span class="marca">Oficina OS</span>
+  </header>
+
+  <aside id="menu-lateral" class="menu-lateral">
+    <div class="marca">
+      <svg class="marca-icone" aria-hidden="true"><use href="/img/icones.svg#icone-marca"></use></svg>
+      Oficina OS
+    </div>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="/dashboard"><svg aria-hidden="true"><use href="/img/icones.svg#icone-dashboard"></use></svg>Dashboard</a></li>
+        <li><a href="/ordens"><svg aria-hidden="true"><use href="/img/icones.svg#icone-ordens"></use></svg>Ordens de serviço</a></li>
+        <li data-somente="admin"><a href="/clientes"><svg aria-hidden="true"><use href="/img/icones.svg#icone-clientes"></use></svg>Clientes</a></li>
+        <li data-somente="admin"><a href="/veiculos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-veiculos"></use></svg>Veículos</a></li>
+        <li data-somente="admin"><a href="/servicos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-servicos"></use></svg>Serviços</a></li>
+        <li data-somente="admin"><a href="/usuarios"><svg aria-hidden="true"><use href="/img/icones.svg#icone-usuarios"></use></svg>Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="usuario-logado">
+      <span id="nome-usuario" class="usuario-nome">&nbsp;</span>
+      <span id="perfil-usuario" class="usuario-perfil"></span>
+      <button type="button" id="botao-sair" class="botao botao-secundario botao-pequeno">Sair</button>
+    </div>
+  </aside>
+  <div id="fundo-menu" class="fundo-menu" hidden></div>
+
+  <main id="conteudo" class="conteudo">
+    <header class="cabecalho-pagina">
+      <div>
+        <h1>Serviços</h1>
+        <p class="subtitulo">Catálogo de serviços oferecidos pela oficina</p>
+      </div>
+      <button type="button" id="botao-novo" class="botao botao-primario">+ Novo serviço</button>
+    </header>
+
+    <section class="painel" aria-label="Filtros e ordenação">
+      <form id="form-filtros" class="filtros" role="search">
+        <div class="campo campo-busca">
+          <label for="filtro-busca">Buscar</label>
+          <input type="search" id="filtro-busca" name="busca" placeholder="Nome ou descrição" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="filtro-ativo">Situação</label>
+          <select id="filtro-ativo" name="ativo">
+            <option value="">Todas</option>
+            <option value="true">Ativos</option>
+            <option value="false">Inativos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-ordenar">Ordenar por</label>
+          <select id="filtro-ordenar" name="ordenarPor">
+          <option value="nome">Nome</option>
+          <option value="precoBase">Preço base</option>
+          <option value="createdAt">Data de cadastro</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-direcao">Ordem</label>
+          <select id="filtro-direcao" name="direcao">
+            <option value="asc" selected>Crescente</option>
+            <option value="desc">Decrescente</option>
+          </select>
+        </div>
+        <button type="reset" class="botao botao-secundario">Limpar filtros</button>
+      </form>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-lista">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-lista">Serviços cadastrados</h2>
+        <span id="contador-registros" class="contador" aria-live="polite"></span>
+      </div>
+      <div class="tabela-container">
+        <table class="tabela">
+          <thead>
+            <tr>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="nome">Serviço</button></th>
+            <th scope="col">Descrição</th>
+            <th scope="col" class="numero"><button type="button" class="ordenavel" data-ordenar="precoBase">Preço base</button></th>
+            <th scope="col">Situação</th>
+            <th scope="col" class="coluna-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+      <p id="estado-lista" class="estado-lista">Carregando...</p>
+    </section>
+
+    <dialog id="dialogo-registro" class="dialogo" aria-labelledby="titulo-dialogo">
+      <form id="form-registro" novalidate>
+        <header class="dialogo-cabecalho">
+          <h2 id="titulo-dialogo">Novo serviço</h2>
+          <button type="button" class="botao-icone" data-fechar aria-label="Fechar">&times;</button>
+        </header>
+        <div class="dialogo-corpo grade-form">
+          <div class="campo">
+            <label for="servico-nome">Nome do serviço *</label>
+            <input type="text" id="servico-nome" name="nome" required minlength="3" maxlength="80" autocomplete="off">
+            <span class="erro-campo" data-erro-para="nome"></span>
+          </div>
+          <div class="campo">
+            <label for="servico-preco">Preço base (R$) *</label>
+            <input type="number" id="servico-preco" name="precoBase" required min="0" step="0.01" data-tipo="numero">
+            <span class="erro-campo" data-erro-para="precoBase"></span>
+          </div>
+          <div class="campo largura-total">
+            <label for="servico-descricao">Descrição</label>
+            <textarea id="servico-descricao" name="descricao" maxlength="255" rows="3"></textarea>
+            <span class="erro-campo" data-erro-para="descricao"></span>
+          </div>
+          <div class="campo campo-checkbox largura-total">
+            <input type="checkbox" id="servico-ativo" name="ativo" checked>
+            <label for="servico-ativo">Serviço ativo (disponível para novas ordens)</label>
+          </div>
+        </div>
+        <footer class="dialogo-rodape">
+          <button type="button" class="botao botao-secundario" data-fechar>Cancelar</button>
+          <button type="submit" class="botao botao-primario">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+
+  </main>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+</body>
+</html>

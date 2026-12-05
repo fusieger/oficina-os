@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ordens de serviço | Oficina OS</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <script type="module" src="/js/paginas/ordens.js"></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="barra-topo">
+    <button type="button" id="botao-menu" class="botao-icone" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">&#9776;</button>
+    <span class="marca">Oficina OS</span>
+  </header>
+
+  <aside id="menu-lateral" class="menu-lateral">
+    <div class="marca">
+      <svg class="marca-icone" aria-hidden="true"><use href="/img/icones.svg#icone-marca"></use></svg>
+      Oficina OS
+    </div>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="/dashboard"><svg aria-hidden="true"><use href="/img/icones.svg#icone-dashboard"></use></svg>Dashboard</a></li>
+        <li><a href="/ordens"><svg aria-hidden="true"><use href="/img/icones.svg#icone-ordens"></use></svg>Ordens de serviço</a></li>
+        <li data-somente="admin"><a href="/clientes"><svg aria-hidden="true"><use href="/img/icones.svg#icone-clientes"></use></svg>Clientes</a></li>
+        <li data-somente="admin"><a href="/veiculos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-veiculos"></use></svg>Veículos</a></li>
+        <li data-somente="admin"><a href="/servicos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-servicos"></use></svg>Serviços</a></li>
+        <li data-somente="admin"><a href="/usuarios"><svg aria-hidden="true"><use href="/img/icones.svg#icone-usuarios"></use></svg>Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="usuario-logado">
+      <span id="nome-usuario" class="usuario-nome">&nbsp;</span>
+      <span id="perfil-usuario" class="usuario-perfil"></span>
+      <button type="button" id="botao-sair" class="botao botao-secundario botao-pequeno">Sair</button>
+    </div>
+  </aside>
+  <div id="fundo-menu" class="fundo-menu" hidden></div>
+
+  <main id="conteudo" class="conteudo">
+    <header class="cabecalho-pagina">
+      <div>
+        <h1>Ordens de serviço</h1>
+        <p class="subtitulo">Acompanhamento dos serviços da oficina</p>
+      </div>
+      <button type="button" id="botao-novo" class="botao botao-primario" data-somente="admin">+ Nova OS</button>
+    </header>
+
+    <section class="painel" aria-label="Filtros e ordenação">
+      <form id="form-filtros" class="filtros" role="search">
+        <div class="campo campo-busca">
+          <label for="filtro-placa">Placa</label>
+          <input type="search" id="filtro-placa" name="placa" placeholder="Ex.: ABC1D23" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="filtro-status">Status</label>
+          <select id="filtro-status" name="status">
+            <option value="">Todos</option>
+            <option value="aberta">Aberta</option>
+            <option value="em_andamento">Em andamento</option>
+            <option value="concluida">Concluída</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+        <div class="campo" data-somente="admin">
+          <label for="filtro-mecanico">Mecânico</label>
+          <select id="filtro-mecanico" name="mecanicoId">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="campo" data-somente="admin">
+          <label for="filtro-servico">Serviço</label>
+          <select id="filtro-servico" name="servicoId">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-inicio">Aberta de</label>
+          <input type="date" id="filtro-inicio" name="dataInicio">
+        </div>
+        <div class="campo">
+          <label for="filtro-fim">Até</label>
+          <input type="date" id="filtro-fim" name="dataFim">
+        </div>
+        <div class="campo">
+          <label for="filtro-ordenar">Ordenar por</label>
+          <select id="filtro-ordenar" name="ordenarPor">
+          <option value="dataAbertura">Data de abertura</option>
+          <option value="dataPrevisao">Previsão</option>
+          <option value="status">Status</option>
+          <option value="valor">Valor</option>
+          <option value="id">Número da OS</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-direcao">Ordem</label>
+          <select id="filtro-direcao" name="direcao">
+            <option value="asc">Crescente</option>
+            <option value="desc" selected>Decrescente</option>
+          </select>
+        </div>
+        <button type="reset" class="botao botao-secundario">Limpar filtros</button>
+      </form>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-lista">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-lista">Ordens de serviço</h2>
+        <span id="contador-registros" class="contador" aria-live="polite"></span>
+      </div>
+      <div class="tabela-container">
+        <table class="tabela">
+          <thead>
+            <tr>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="dataAbertura">OS</button></th>
+            <th scope="col">Veículo</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Serviço</th>
+            <th scope="col" data-somente="admin">Mecânico</th>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="dataPrevisao">Previsão</button></th>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="status">Status</button></th>
+            <th scope="col" class="numero"><button type="button" class="ordenavel" data-ordenar="valor">Valor</button></th>
+            <th scope="col" class="coluna-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+      <p id="estado-lista" class="estado-lista">Carregando...</p>
+    </section>
+
+    <dialog id="dialogo-registro" class="dialogo" aria-labelledby="titulo-dialogo">
+      <form id="form-registro" novalidate>
+        <header class="dialogo-cabecalho">
+          <h2 id="titulo-dialogo">Nova OS</h2>
+          <button type="button" class="botao-icone" data-fechar aria-label="Fechar">&times;</button>
+        </header>
+        <div class="dialogo-corpo grade-form">
+          <div class="campo largura-total">
+            <label for="ordem-veiculo">Veículo *</label>
+            <select id="ordem-veiculo" name="veiculoId" required data-tipo="numero"></select>
+            <span class="erro-campo" data-erro-para="veiculoId"></span>
+          </div>
+          <div class="campo largura-total">
+            <label for="ordem-servico">Serviço *</label>
+            <select id="ordem-servico" name="servicoId" required data-tipo="numero"></select>
+            <span class="erro-campo" data-erro-para="servicoId"></span>
+          </div>
+          <div class="campo">
+            <label for="ordem-mecanico">Mecânico responsável *</label>
+            <select id="ordem-mecanico" name="mecanicoId" required data-tipo="numero"></select>
+            <span class="erro-campo" data-erro-para="mecanicoId"></span>
+          </div>
+          <div class="campo">
+            <label for="ordem-previsao">Previsão de entrega</label>
+            <input type="date" id="ordem-previsao" name="dataPrevisao">
+            <span class="erro-campo" data-erro-para="dataPrevisao"></span>
+          </div>
+          <div class="campo">
+            <label for="ordem-status">Status *</label>
+            <select id="ordem-status" name="status" required>
+              <option value="aberta">Aberta</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="concluida">Concluída</option>
+              <option value="cancelada">Cancelada</option>
+            </select>
+            <span class="erro-campo" data-erro-para="status"></span>
+          </div>
+          <div class="campo">
+            <label for="ordem-valor">Valor (R$)</label>
+            <input type="number" id="ordem-valor" name="valor" min="0" step="0.01" data-tipo="numero">
+            <span class="dica-campo">Em branco, usa o preço base do serviço.</span>
+            <span class="erro-campo" data-erro-para="valor"></span>
+          </div>
+          <div class="campo largura-total">
+            <label for="ordem-observacoes">Observações</label>
+            <textarea id="ordem-observacoes" name="observacoes" maxlength="2000" rows="3"></textarea>
+            <span class="erro-campo" data-erro-para="observacoes"></span>
+          </div>
+        </div>
+        <footer class="dialogo-rodape">
+          <button type="button" class="botao botao-secundario" data-fechar>Cancelar</button>
+          <button type="submit" class="botao botao-primario">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-andamento" class="dialogo" aria-labelledby="titulo-andamento">
+      <form id="form-andamento" novalidate>
+        <header class="dialogo-cabecalho">
+          <h2 id="titulo-andamento">Atualizar andamento</h2>
+          <button type="button" class="botao-icone" data-fechar aria-label="Fechar">&times;</button>
+        </header>
+        <div class="dialogo-corpo">
+          <dl id="resumo-andamento" class="resumo-ordem"></dl>
+          <div class="grade-form">
+          <div class="campo largura-total">
+            <label for="andamento-status">Status *</label>
+            <select id="andamento-status" name="status" required></select>
+            <span class="erro-campo" data-erro-para="status"></span>
+          </div>
+          <div class="campo largura-total">
+            <label for="andamento-observacoes">Observações</label>
+            <textarea id="andamento-observacoes" name="observacoes" maxlength="2000" rows="4" placeholder="Diagnóstico, peças trocadas, pendências..."></textarea>
+            <span class="erro-campo" data-erro-para="observacoes"></span>
+          </div>
+          </div>
+        </div>
+        <footer class="dialogo-rodape">
+          <button type="button" class="botao botao-secundario" data-fechar>Cancelar</button>
+          <button type="submit" class="botao botao-primario">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+  </main>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+</body>
+</html>

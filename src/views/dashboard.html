@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Oficina OS</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <script type="module" src="/js/paginas/dashboard.js"></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="barra-topo">
+    <button type="button" id="botao-menu" class="botao-icone" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">&#9776;</button>
+    <span class="marca">Oficina OS</span>
+  </header>
+
+  <aside id="menu-lateral" class="menu-lateral">
+    <div class="marca">
+      <svg class="marca-icone" aria-hidden="true"><use href="/img/icones.svg#icone-marca"></use></svg>
+      Oficina OS
+    </div>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="/dashboard"><svg aria-hidden="true"><use href="/img/icones.svg#icone-dashboard"></use></svg>Dashboard</a></li>
+        <li><a href="/ordens"><svg aria-hidden="true"><use href="/img/icones.svg#icone-ordens"></use></svg>Ordens de serviço</a></li>
+        <li data-somente="admin"><a href="/clientes"><svg aria-hidden="true"><use href="/img/icones.svg#icone-clientes"></use></svg>Clientes</a></li>
+        <li data-somente="admin"><a href="/veiculos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-veiculos"></use></svg>Veículos</a></li>
+        <li data-somente="admin"><a href="/servicos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-servicos"></use></svg>Serviços</a></li>
+        <li data-somente="admin"><a href="/usuarios"><svg aria-hidden="true"><use href="/img/icones.svg#icone-usuarios"></use></svg>Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="usuario-logado">
+      <span id="nome-usuario" class="usuario-nome">&nbsp;</span>
+      <span id="perfil-usuario" class="usuario-perfil"></span>
+      <button type="button" id="botao-sair" class="botao botao-secundario botao-pequeno">Sair</button>
+    </div>
+  </aside>
+  <div id="fundo-menu" class="fundo-menu" hidden></div>
+
+  <main id="conteudo" class="conteudo">
+    <header class="cabecalho-pagina">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="subtitulo" data-somente="admin">Visão geral da oficina</p>
+        <p class="subtitulo" data-somente="mecanico">Resumo das suas ordens de serviço</p>
+      </div>
+      <div class="atualizacao">
+        <span>Atualizado às <strong id="horario-atualizacao">--:--:--</strong></span>
+        <button type="button" id="botao-atualizar" class="botao botao-secundario botao-pequeno">Atualizar</button>
+      </div>
+    </header>
+
+    <p id="erro-dashboard" class="alerta alerta-erro" role="alert" hidden></p>
+
+    <section aria-labelledby="titulo-ordens">
+      <h2 id="titulo-ordens" class="visualmente-oculto">Ordens de serviço por status</h2>
+      <div class="cartoes">
+        <article class="cartao cartao-aberta">
+          <span class="cartao-rotulo">Ordens abertas</span>
+          <span class="cartao-valor" data-indicador="ordens.aberta">–</span>
+        </article>
+        <article class="cartao cartao-em_andamento">
+          <span class="cartao-rotulo">Em andamento</span>
+          <span class="cartao-valor" data-indicador="ordens.em_andamento">–</span>
+        </article>
+        <article class="cartao cartao-concluida">
+          <span class="cartao-rotulo">Concluídas</span>
+          <span class="cartao-valor" data-indicador="ordens.concluida">–</span>
+        </article>
+        <article class="cartao cartao-cancelada">
+          <span class="cartao-rotulo">Canceladas</span>
+          <span class="cartao-valor" data-indicador="ordens.cancelada">–</span>
+        </article>
+        <article class="cartao cartao-destaque">
+          <span class="cartao-rotulo">Faturado (30 dias)</span>
+          <span class="cartao-valor" data-indicador="faturamento30Dias" data-formato="moeda">–</span>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-cadastros" data-somente="admin">
+      <h2 id="titulo-cadastros" class="visualmente-oculto">Cadastros</h2>
+      <div class="cartoes">
+        <article class="cartao ">
+          <span class="cartao-rotulo">Clientes</span>
+          <span class="cartao-valor" data-indicador="totais.clientes">–</span>
+        </article>
+        <article class="cartao ">
+          <span class="cartao-rotulo">Veículos</span>
+          <span class="cartao-valor" data-indicador="totais.veiculos">–</span>
+        </article>
+        <article class="cartao ">
+          <span class="cartao-rotulo">Serviços ativos</span>
+          <span class="cartao-valor" data-indicador="totais.servicosAtivos">–</span>
+        </article>
+        <article class="cartao ">
+          <span class="cartao-rotulo">Mecânicos ativos</span>
+          <span class="cartao-valor" data-indicador="totais.mecanicosAtivos">–</span>
+        </article>
+      </div>
+    </section>
+
+    <div class="grade-dashboard">
+      <section class="painel" aria-labelledby="titulo-servicos">
+        <div class="painel-cabecalho">
+          <h2 id="titulo-servicos">Serviços mais realizados</h2>
+          <span class="contador">top 5, sem canceladas</span>
+        </div>
+        <ul id="lista-servicos" class="barras"></ul>
+        <p id="servicos-vazio" class="estado-lista" hidden>Nenhum serviço realizado ainda.</p>
+      </section>
+
+      <section class="painel" aria-labelledby="titulo-mecanicos" data-somente="admin">
+        <div class="painel-cabecalho">
+          <h2 id="titulo-mecanicos">Ordens por mecânico</h2>
+          <a href="/ordens">Ver ordens</a>
+        </div>
+        <div class="tabela-container">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th scope="col">Mecânico</th>
+                <th scope="col" class="numero">Pendentes</th>
+                <th scope="col" class="numero">Concluídas</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-mecanicos"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+</body>
+</html>

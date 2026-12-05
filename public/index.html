@@ -4,39 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Entrar | Oficina OS</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/componentes.css">
-  <link rel="stylesheet" href="css/layout.css">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <script type="module" src="/js/paginas/login.js"></script>
 </head>
-<body class="pagina-login">
-  <main class="login">
-    <section class="login__cartao" aria-labelledby="titulo-login">
-      <header class="login__cabecalho">
-        <p class="marca">Oficina <span>OS</span></p>
+<body>
+  <main class="pagina-login">
+    <section class="cartao-login" aria-labelledby="titulo-login">
+      <div class="marca">
+        <svg class="marca-icone" aria-hidden="true"><use href="/img/icones.svg#icone-marca"></use></svg>
+        Oficina OS
+      </div>
+
+      <header>
         <h1 id="titulo-login">Entrar no sistema</h1>
-        <p class="texto-suave">Assistência técnica de veículos</p>
+        <p class="subtitulo">Gestão de ordens de serviço da oficina</p>
       </header>
 
-      <form id="formulario-login" class="formulario" novalidate>
+      <p id="mensagem-login" class="alerta alerta-erro" role="alert" hidden></p>
+
+      <form id="form-login" novalidate>
         <div class="campo">
-          <label for="campo-email">E-mail</label>
-          <input type="email" id="campo-email" name="email" autocomplete="username" required maxlength="120">
-          <small class="campo__erro" id="erro-email" aria-live="polite"></small>
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" name="email" autocomplete="username" required maxlength="120">
+          <span class="erro-campo" data-erro-para="email"></span>
         </div>
 
         <div class="campo">
-          <label for="campo-senha">Senha</label>
-          <input type="password" id="campo-senha" name="senha" autocomplete="current-password" required minlength="6">
-          <small class="campo__erro" id="erro-senha" aria-live="polite"></small>
+          <label for="login-senha">Senha</label>
+          <input type="password" id="login-senha" name="senha" autocomplete="current-password" required>
+          <span class="erro-campo" data-erro-para="senha"></span>
         </div>
 
-        <p id="mensagem-login" class="mensagem" role="alert" hidden></p>
-
-        <button type="submit" id="botao-entrar" class="botao botao--primario botao--bloco">Entrar</button>
+        <button type="submit" class="botao botao-primario">Entrar</button>
       </form>
     </section>
   </main>
-
-  <script type="module" src="js/pages/login.js"></script>
 </body>
 </html>

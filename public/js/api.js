@@ -1,15 +1,14 @@
-// js/api.js
-// Único ponto de comunicação com o backend (fetch).
-// - Envia o token JWT no header Authorization
-// - Converte qualquer falha em ErroApi com mensagem amigável
-// - Sessão expirada (401) -> limpa a sessão e volta ao login
+// =============================================================
+// api.js — único ponto de comunicação com o backend.
+// Centraliza o fetch, a conversão para JSON e o tratamento de
+// erros, para que as páginas não repitam essa lógica.
+// =============================================================
 
-const URL_BASE = '/api';
-const CHAVE_TOKEN = 'oficinaOs.token';
-const CHAVE_USUARIO = 'oficinaOs.usuario';
+const PREFIXO = '/api';
 
+// Erro com mensagem pronta para mostrar ao usuário
 export class ErroApi extends Error {
-  constructor(mensagem, status = 0, detalhes = null) {
+  constructor(mensagem, status = 0, detalhes = []) {
     super(mensagem);
     this.name = 'ErroApi';
     this.status = status;
@@ -17,73 +16,73 @@ export class ErroApi extends Error {
   }
 }
 
-/* ---------- Sessão ---------- */
+const mensagensPadrao = {
+  400: 'Os dados enviados são inválidos.',
+  401: 'Sua sessão expirou. Faça login novamente.',
+  403: 'Você não tem permissão para realizar esta ação.',
+  404: 'Registro não encontrado.',
+  409: 'A operação não pôde ser concluída por conflito com outros dados.',
+  500: 'Erro interno no servidor. Tente novamente mais tarde.',
+  503: 'Serviço temporariamente indisponível. Tente novamente em instantes.',
+};
 
-export function salvarSessao(token, usuario) {
-  localStorage.setItem(CHAVE_TOKEN, token);
-  localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
+// Monta "?busca=x&status=y" ignorando filtros vazios
+export function montarQuery(filtros = {}) {
+  const parametros = new URLSearchParams();
+  Object.entries(filtros).forEach(([chave, valor]) => {
+    if (valor !== undefined && valor !== null && String(valor).trim() !== '') {
+      parametros.append(chave, String(valor).trim());
+    }
+  });
+  const texto = parametros.toString();
+  return texto ? `?${texto}` : '';
 }
 
-export function obterToken() {
-  return localStorage.getItem(CHAVE_TOKEN);
-}
+async function requisitar(metodo, caminho, corpo) {
+  const opcoes = {
+    method: metodo,
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin', // envia o cookie com o token
+  };
 
-export function obterUsuario() {
-  try {
-    return JSON.parse(localStorage.getItem(CHAVE_USUARIO));
-  } catch {
-    return null;
+  if (corpo !== undefined) {
+    opcoes.headers['Content-Type'] = 'application/json';
+    opcoes.body = JSON.stringify(corpo);
   }
-}
-
-export function limparSessao() {
-  localStorage.removeItem(CHAVE_TOKEN);
-  localStorage.removeItem(CHAVE_USUARIO);
-}
-
-/* ---------- Requisições ---------- */
-
-async function requisitar(caminho, { metodo = 'GET', corpo } = {}) {
-  const cabecalhos = {};
-  const token = obterToken();
-
-  if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
-  if (token) cabecalhos.Authorization = `Bearer ${token}`;
 
   let resposta;
   try {
-    resposta = await fetch(`${URL_BASE}${caminho}`, {
-      method: metodo,
-      headers: cabecalhos,
-      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
-    });
+    resposta = await fetch(PREFIXO + caminho, opcoes);
   } catch {
-    // fetch só rejeita em falha de rede (servidor fora do ar, sem internet)
+    // fetch só lança exceção quando não há resposta (servidor fora, sem rede)
     throw new ErroApi('Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.');
   }
 
-  const dados = resposta.status === 204 ? null : await resposta.json().catch(() => null);
+  if (resposta.status === 204) return null;
 
-  if (resposta.status === 401 && caminho !== '/auth/login') {
-    limparSessao();
-    window.location.href = 'index.html?sessao=expirada';
+  let dados = null;
+  try {
+    dados = await resposta.json();
+  } catch {
+    // resposta sem JSON: usa a mensagem padrão do status
   }
 
   if (!resposta.ok) {
-    throw new ErroApi(
-      dados?.erro || 'Ocorreu um erro inesperado. Tente novamente.',
-      resposta.status,
-      dados?.detalhes || null
-    );
+    // Sessão expirada em qualquer tela (menos no próprio login): volta ao login
+    if (resposta.status === 401 && caminho !== '/auth/login') {
+      window.location.href = '/?sessao=expirada';
+    }
+    const mensagem = dados?.erro || mensagensPadrao[resposta.status] || 'Não foi possível concluir a operação.';
+    throw new ErroApi(mensagem, resposta.status, dados?.detalhes || []);
   }
 
   return dados;
 }
 
 export const api = {
-  get: (caminho) => requisitar(caminho),
-  post: (caminho, corpo) => requisitar(caminho, { metodo: 'POST', corpo }),
-  put: (caminho, corpo) => requisitar(caminho, { metodo: 'PUT', corpo }),
-  patch: (caminho, corpo) => requisitar(caminho, { metodo: 'PATCH', corpo }),
-  delete: (caminho) => requisitar(caminho, { metodo: 'DELETE' }),
+  get: (caminho, filtros) => requisitar('GET', caminho + montarQuery(filtros)),
+  post: (caminho, corpo) => requisitar('POST', caminho, corpo ?? {}),
+  put: (caminho, corpo) => requisitar('PUT', caminho, corpo),
+  patch: (caminho, corpo) => requisitar('PATCH', caminho, corpo),
+  excluir: (caminho) => requisitar('DELETE', caminho),
 };

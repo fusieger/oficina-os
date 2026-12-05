@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veículos | Oficina OS</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <script type="module" src="/js/paginas/veiculos.js"></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="barra-topo">
+    <button type="button" id="botao-menu" class="botao-icone" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">&#9776;</button>
+    <span class="marca">Oficina OS</span>
+  </header>
+
+  <aside id="menu-lateral" class="menu-lateral">
+    <div class="marca">
+      <svg class="marca-icone" aria-hidden="true"><use href="/img/icones.svg#icone-marca"></use></svg>
+      Oficina OS
+    </div>
+    <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="/dashboard"><svg aria-hidden="true"><use href="/img/icones.svg#icone-dashboard"></use></svg>Dashboard</a></li>
+        <li><a href="/ordens"><svg aria-hidden="true"><use href="/img/icones.svg#icone-ordens"></use></svg>Ordens de serviço</a></li>
+        <li data-somente="admin"><a href="/clientes"><svg aria-hidden="true"><use href="/img/icones.svg#icone-clientes"></use></svg>Clientes</a></li>
+        <li data-somente="admin"><a href="/veiculos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-veiculos"></use></svg>Veículos</a></li>
+        <li data-somente="admin"><a href="/servicos"><svg aria-hidden="true"><use href="/img/icones.svg#icone-servicos"></use></svg>Serviços</a></li>
+        <li data-somente="admin"><a href="/usuarios"><svg aria-hidden="true"><use href="/img/icones.svg#icone-usuarios"></use></svg>Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="usuario-logado">
+      <span id="nome-usuario" class="usuario-nome">&nbsp;</span>
+      <span id="perfil-usuario" class="usuario-perfil"></span>
+      <button type="button" id="botao-sair" class="botao botao-secundario botao-pequeno">Sair</button>
+    </div>
+  </aside>
+  <div id="fundo-menu" class="fundo-menu" hidden></div>
+
+  <main id="conteudo" class="conteudo">
+    <header class="cabecalho-pagina">
+      <div>
+        <h1>Veículos</h1>
+        <p class="subtitulo">Veículos dos clientes atendidos</p>
+      </div>
+      <button type="button" id="botao-novo" class="botao botao-primario">+ Novo veículo</button>
+    </header>
+
+    <section class="painel" aria-label="Filtros e ordenação">
+      <form id="form-filtros" class="filtros" role="search">
+        <div class="campo campo-busca">
+          <label for="filtro-busca">Buscar</label>
+          <input type="search" id="filtro-busca" name="busca" placeholder="Placa, marca, modelo ou cliente" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="filtro-cliente">Cliente</label>
+          <select id="filtro-cliente" name="clienteId">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-ordenar">Ordenar por</label>
+          <select id="filtro-ordenar" name="ordenarPor">
+          <option value="placa">Placa</option>
+          <option value="marca">Marca</option>
+          <option value="modelo">Modelo</option>
+          <option value="ano">Ano</option>
+          <option value="createdAt">Data de cadastro</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="filtro-direcao">Ordem</label>
+          <select id="filtro-direcao" name="direcao">
+            <option value="asc" selected>Crescente</option>
+            <option value="desc">Decrescente</option>
+          </select>
+        </div>
+        <button type="reset" class="botao botao-secundario">Limpar filtros</button>
+      </form>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-lista">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-lista">Veículos cadastrados</h2>
+        <span id="contador-registros" class="contador" aria-live="polite"></span>
+      </div>
+      <div class="tabela-container">
+        <table class="tabela">
+          <thead>
+            <tr>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="placa">Placa</button></th>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="marca">Marca</button></th>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="modelo">Modelo</button></th>
+            <th scope="col"><button type="button" class="ordenavel" data-ordenar="ano">Ano</button></th>
+            <th scope="col">Cliente</th>
+            <th scope="col" class="coluna-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpo-tabela"></tbody>
+        </table>
+      </div>
+      <p id="estado-lista" class="estado-lista">Carregando...</p>
+    </section>
+
+    <dialog id="dialogo-registro" class="dialogo" aria-labelledby="titulo-dialogo">
+      <form id="form-registro" novalidate>
+        <header class="dialogo-cabecalho">
+          <h2 id="titulo-dialogo">Novo veículo</h2>
+          <button type="button" class="botao-icone" data-fechar aria-label="Fechar">&times;</button>
+        </header>
+        <div class="dialogo-corpo grade-form">
+          <div class="campo campo-placa">
+            <label for="veiculo-placa">Placa *</label>
+            <input type="text" id="veiculo-placa" name="placa" required maxlength="8" placeholder="ABC1D23" data-validar="placa" autocomplete="off">
+            <span class="erro-campo" data-erro-para="placa"></span>
+          </div>
+          <div class="campo">
+            <label for="veiculo-ano">Ano *</label>
+            <input type="number" id="veiculo-ano" name="ano" required min="1950" max="2100" step="1" data-tipo="numero">
+            <span class="erro-campo" data-erro-para="ano"></span>
+          </div>
+          <div class="campo">
+            <label for="veiculo-marca">Marca *</label>
+            <input type="text" id="veiculo-marca" name="marca" required minlength="2" maxlength="50" autocomplete="off">
+            <span class="erro-campo" data-erro-para="marca"></span>
+          </div>
+          <div class="campo">
+            <label for="veiculo-modelo">Modelo *</label>
+            <input type="text" id="veiculo-modelo" name="modelo" required maxlength="60" autocomplete="off">
+            <span class="erro-campo" data-erro-para="modelo"></span>
+          </div>
+          <div class="campo largura-total">
+            <label for="veiculo-cliente">Cliente *</label>
+            <select id="veiculo-cliente" name="clienteId" required data-tipo="numero"></select>
+            <span class="erro-campo" data-erro-para="clienteId"></span>
+          </div>
+        </div>
+        <footer class="dialogo-rodape">
+          <button type="button" class="botao botao-secundario" data-fechar>Cancelar</button>
+          <button type="submit" class="botao botao-primario">Salvar</button>
+        </footer>
+      </form>
+    </dialog>
+
+  </main>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+</body>
+</html>
