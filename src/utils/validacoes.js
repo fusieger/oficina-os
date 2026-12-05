@@ -1,62 +1,34 @@
-// src/utils/validacoes.js
-// Funções de validação reutilizadas pelos models e controllers (server-side).
+// Regras de domínio reutilizadas pelos validators (princípio DRY:
+// cada regra existe em um único lugar).
 
-/** Remove tudo que não for dígito: "123.456.789-09" -> "12345678909" */
-function somenteDigitos(valor) {
-  return String(valor ?? '').replace(/\D/g, '');
+function somenteDigitos(texto) {
+  return String(texto ?? '').replace(/\D/g, '');
 }
 
-/** Converte string vazia/espaços em null (útil para campos opcionais). */
-function vazioParaNulo(valor) {
-  if (valor === undefined || valor === null) return null;
-  const texto = String(valor).trim();
-  return texto === '' ? null : texto;
-}
+// Valida CPF pelos dígitos verificadores
+function validarCpf(cpf) {
+  const digitos = somenteDigitos(cpf);
+  if (digitos.length !== 11 || /^(\d)\1{10}$/.test(digitos)) return false;
 
-/** Valida CPF pelos dígitos verificadores. */
-function validarCpf(valor) {
-  const cpf = somenteDigitos(valor);
-  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
-
-  const calcularDigito = (base, pesoInicial) => {
-    const soma = base
-      .split('')
-      .reduce((total, digito, indice) => total + Number(digito) * (pesoInicial - indice), 0);
+  const calcularDigito = (quantidade) => {
+    let soma = 0;
+    for (let i = 0; i < quantidade; i++) {
+      soma += Number(digitos[i]) * (quantidade + 1 - i);
+    }
     const resto = (soma * 10) % 11;
     return resto === 10 ? 0 : resto;
   };
 
-  const digito1 = calcularDigito(cpf.slice(0, 9), 10);
-  const digito2 = calcularDigito(cpf.slice(0, 10), 11);
-  return digito1 === Number(cpf[9]) && digito2 === Number(cpf[10]);
+  return calcularDigito(9) === Number(digitos[9]) && calcularDigito(10) === Number(digitos[10]);
 }
 
-/** Normaliza placa: maiúsculas e sem hífen/espaços. */
-function normalizarPlaca(valor) {
-  return String(valor ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Placa antiga (ABC1234) ou Mercosul (ABC1D23)
+function normalizarPlaca(placa) {
+  return String(placa ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-/** Aceita placa antiga (ABC1234) e Mercosul (ABC1D23). */
-function validarPlaca(valor) {
-  return /^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(normalizarPlaca(valor));
+function validarPlaca(placa) {
+  return /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(normalizarPlaca(placa));
 }
 
-function validarEmail(valor) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(valor ?? '').trim());
-}
-
-/** Converte para inteiro positivo ou retorna null (para ids vindos da URL). */
-function paraIdValido(valor) {
-  const numero = Number(valor);
-  return Number.isInteger(numero) && numero > 0 ? numero : null;
-}
-
-module.exports = {
-  somenteDigitos,
-  vazioParaNulo,
-  validarCpf,
-  normalizarPlaca,
-  validarPlaca,
-  validarEmail,
-  paraIdValido,
-};
+module.exports = { somenteDigitos, validarCpf, normalizarPlaca, validarPlaca };

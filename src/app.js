@@ -1,26 +1,25 @@
-// src/app.js
-// Configura o Express: JSON, arquivos estáticos do frontend, rotas e erros.
+// Configuração do Express: middlewares globais, arquivos estáticos e rotas.
 const path = require('path');
 const express = require('express');
+const cookieParser = require('cookie-parser');
 const rotasApi = require('./routes');
-const errorHandler = require('./middlewares/errorHandler');
+const { tratarErros } = require('./middlewares/tratarErros');
 
 const app = express();
 
-app.use(express.json({ limit: '100kb' }));
+app.disable('x-powered-by'); // não anuncia que o servidor é Express
 
-// Frontend (HTML/CSS/JS) servido pelo próprio Express: mesma origem, sem CORS.
-app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
 
 // API REST
 app.use('/api', rotasApi);
 
-// Rota da API inexistente
-app.use('/api', (req, res) => {
-  res.status(404).json({ erro: 'Recurso não encontrado.' });
-});
+// Arquivos públicos (login, CSS, JS). As páginas protegidas serão
+// servidas por rotas com autenticação (etapa do frontend).
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// Deve ser o ÚLTIMO middleware
-app.use(errorHandler);
+// Tratamento central de erros (sempre por último)
+app.use(tratarErros);
 
 module.exports = app;

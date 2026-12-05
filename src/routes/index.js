@@ -1,18 +1,20 @@
-// src/routes/index.js
-// Junta todas as rotas da API sob o prefixo /api (montado em app.js).
-const express = require('express');
-const authRoutes = require('./authRoutes');
+// Agrupa todas as rotas da API sob o prefixo /api
+const { Router } = require('express');
+const { rotaNaoEncontrada } = require('../middlewares/tratarErros');
 
-const router = express.Router();
+const router = Router();
 
-router.use('/auth', authRoutes);
+router.get('/status', (req, res) => res.json({ status: 'ok' }));
 
-// Próximas etapas (descomentar conforme forem criadas):
-// router.use('/clientes', require('./clienteRoutes'));
-// router.use('/veiculos', require('./veiculoRoutes'));
-// router.use('/servicos', require('./servicoRoutes'));
-// router.use('/usuarios', require('./usuarioRoutes'));
-// router.use('/ordens', require('./ordemServicoRoutes'));
-// router.use('/dashboard', require('./dashboardRoutes'));
+router.use('/auth', require('./authRoutes'));
+router.use('/dashboard', require('./dashboardRoutes'));
+router.use('/clientes', require('./clienteRoutes'));
+router.use('/veiculos', require('./veiculoRoutes'));
+router.use('/servicos', require('./servicoRoutes'));
+router.use('/ordens', require('./ordemRoutes'));
+router.use('/usuarios', require('./usuarioRoutes'));
+
+// Qualquer outra rota /api/... responde 404 em JSON
+router.use(rotaNaoEncontrada);
 
 module.exports = router;

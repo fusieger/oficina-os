@@ -1,21 +1,17 @@
-// src/models/servico.js
 module.exports = (sequelize, DataTypes) => {
   const Servico = sequelize.define(
     'Servico',
     {
-      id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-      nome: {
-        type: DataTypes.STRING(80),
-        allowNull: false,
-        unique: true,
-        validate: { notEmpty: { msg: 'O nome do serviço é obrigatório.' } },
-      },
-      descricao: { type: DataTypes.TEXT },
-      // NUMERIC no PostgreSQL chega como string no JS: converter com Number() ao calcular.
-      valorPadrao: {
+      nome: { type: DataTypes.STRING(80), allowNull: false, unique: true },
+      descricao: { type: DataTypes.STRING(255), allowNull: true },
+      // DECIMAL chega do pg como texto; o getter devolve número para o front
+      precoBase: {
         type: DataTypes.DECIMAL(10, 2),
         allowNull: false,
-        validate: { min: { args: [0], msg: 'O valor não pode ser negativo.' } },
+        get() {
+          const valor = this.getDataValue('precoBase');
+          return valor === null ? null : Number(valor);
+        },
       },
       ativo: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     },
@@ -23,7 +19,7 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   Servico.associate = (models) => {
-    Servico.hasMany(models.ItemOrdemServico, { foreignKey: 'servicoId', as: 'itens' });
+    Servico.hasMany(models.OrdemServico, { foreignKey: 'servicoId', as: 'ordens' });
   };
 
   return Servico;

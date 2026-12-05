@@ -1,0 +1,111 @@
+### Testes da API — use a extensão "REST Client" do VS Code
+### (clique em "Send Request" acima de cada requisição).
+### Faça o login primeiro: o cookie com o token é guardado e reenviado automaticamente.
+
+@base = http://localhost:3000/api
+
+### Status do servidor
+GET {{base}}/status
+
+### Login como administrador
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@oficina.com", "senha": "admin123" }
+
+### Login como mecânico (troque para testar as restrições)
+# POST {{base}}/auth/login
+# Content-Type: application/json
+#
+# { "email": "joao@oficina.com", "senha": "mecanico123" }
+
+### Usuário logado
+GET {{base}}/auth/eu
+
+### Dashboard
+GET {{base}}/dashboard
+
+# ---------------------------------------------------------- Clientes
+
+### Listar clientes (busca + ordenação)
+GET {{base}}/clientes?busca=ana&ordenarPor=nome&direcao=asc
+
+### Criar cliente
+POST {{base}}/clientes
+Content-Type: application/json
+
+{ "nome": "Fernanda Alves", "cpf": "529.982.247-25", "telefone": "(49) 99876-5432", "email": "fernanda@email.com" }
+
+### Criar cliente inválido (deve retornar 400 com detalhes)
+POST {{base}}/clientes
+Content-Type: application/json
+
+{ "nome": "Fe", "cpf": "123", "telefone": "1" }
+
+### Editar cliente
+PUT {{base}}/clientes/1
+Content-Type: application/json
+
+{ "nome": "Ana Souza Lima", "cpf": "52601815906", "telefone": "49991234567", "email": "ana.souza@email.com" }
+
+### Excluir cliente com veículos (deve retornar 409)
+DELETE {{base}}/clientes/1
+
+# ---------------------------------------------------------- Veículos
+
+### Listar veículos
+GET {{base}}/veiculos?busca=gol&ordenarPor=ano&direcao=desc
+
+### Criar veículo
+POST {{base}}/veiculos
+Content-Type: application/json
+
+{ "placa": "bra-2e19", "marca": "Hyundai", "modelo": "HB20", "ano": 2023, "clienteId": 2 }
+
+# ---------------------------------------------------------- Serviços
+
+### Listar serviços por preço
+GET {{base}}/servicos?ordenarPor=precoBase&direcao=desc
+
+### Criar serviço
+POST {{base}}/servicos
+Content-Type: application/json
+
+{ "nome": "Troca de bateria", "descricao": "Substituição da bateria", "precoBase": 450 }
+
+# ---------------------------------------------------------- Ordens de serviço
+
+### Listar OS (filtros combinados)
+GET {{base}}/ordens?status=aberta&ordenarPor=dataPrevisao&direcao=asc
+
+### Filtrar por placa e período
+GET {{base}}/ordens?placa=qjz&dataInicio=2026-11-01&dataFim=2026-12-31
+
+### Abrir OS (sem valor: usa o preço base do serviço)
+POST {{base}}/ordens
+Content-Type: application/json
+
+{ "veiculoId": 3, "servicoId": 2, "mecanicoId": 2, "dataPrevisao": "2026-12-10", "observacoes": "Volante puxando para a direita." }
+
+### Atualizar andamento (admin ou mecânico responsável)
+PATCH {{base}}/ordens/7/andamento
+Content-Type: application/json
+
+{ "status": "em_andamento", "observacoes": "Bateria testada, problema no motor de arranque." }
+
+### Excluir OS
+DELETE {{base}}/ordens/10
+
+# ---------------------------------------------------------- Usuários
+
+### Listar mecânicos (para o select da OS)
+GET {{base}}/usuarios?perfil=mecanico&ativo=true
+
+### Criar usuário
+POST {{base}}/usuarios
+Content-Type: application/json
+
+{ "nome": "Pedro Atendente", "email": "pedro@oficina.com", "senha": "pedro123", "perfil": "admin" }
+
+### Logout
+POST {{base}}/auth/logout
