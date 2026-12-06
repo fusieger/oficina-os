@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const { Usuario } = require('../models');
 const ErroApp = require('../utils/ErroApp');
